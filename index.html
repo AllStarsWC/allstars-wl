@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AllStars WC2026 — Whitelist Registration</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Inter:wght@400;500;600&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --gold: #FFD700; --green: #00C853; --red: #E53935; --bg: #0a0e1a; --card: #111827; --border: #1f2d45; --text: #e8eaf0; --muted: #6b7280; }
+    body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; min-height: 100vh; overflow-x: hidden; }
+    .hero { position: relative; text-align: center; padding: 60px 20px 40px; background: radial-gradient(ellipse at top, #0d2a4a 0%, var(--bg) 70%); border-bottom: 1px solid var(--border); overflow: hidden; }
+    .hero::before { content: '⚽'; position: absolute; font-size: 320px; opacity: 0.04; top: -60px; left: 50%; transform: translateX(-50%); pointer-events: none; }
+    .badge { display: inline-block; background: linear-gradient(135deg, var(--gold), #ff9800); color: #000; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 5px 14px; border-radius: 20px; margin-bottom: 18px; }
+    .hero h1 { font-family: 'Orbitron', sans-serif; font-size: clamp(26px, 5vw, 52px); font-weight: 900; line-height: 1.1; background: linear-gradient(135deg, #fff 30%, var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 8px; }
+    .hero .edition { font-size: 14px; color: var(--gold); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 20px; }
+    .hero p { max-width: 560px; margin: 0 auto 28px; color: #9ca3af; font-size: 15px; line-height: 1.7; }
+    .stats { display: flex; justify-content: center; gap: 32px; flex-wrap: wrap; margin-bottom: 10px; }
+    .stat { text-align: center; }
+    .stat .val { font-family: 'Orbitron', sans-serif; font-size: 26px; font-weight: 700; color: var(--gold); }
+    .stat .lbl { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    .container { max-width: 780px; margin: 0 auto; padding: 40px 20px 80px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px 32px; margin-bottom: 28px; }
+    .card h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 2px; color: var(--gold); margin-bottom: 18px; }
+    .steps { list-style: none; }
+    .steps li { display: flex; align-items: flex-start; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+    .steps li:last-child { border-bottom: none; }
+    .step-num { width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(135deg, var(--gold), #ff9800); color: #000; font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+    .form-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 32px; }
+    .form-card h2 { font-family: 'Orbitron', sans-serif; font-size: 18px; margin-bottom: 6px; }
+    .form-card .sub { color: var(--muted); font-size: 13px; margin-bottom: 28px; }
+    .field { margin-bottom: 20px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: #9ca3af; margin-bottom: 8px; }
+    .field input, .field select { width: 100%; background: #0d1526; border: 1px solid var(--border); border-radius: 10px; color: var(--text); font-size: 15px; padding: 13px 16px; outline: none; transition: border-color .2s; font-family: 'Inter', sans-serif; }
+    .field input:focus, .field select:focus { border-color: var(--gold); }
+    .field input::placeholder { color: var(--muted); }
+    .field select option { background: #111827; }
+    .field .hint { font-size: 11px; color: var(--muted); margin-top: 6px; }
+    .checkbox-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; cursor: pointer; }
+    .checkbox-row input[type=checkbox] { width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--gold); margin-top: 2px; cursor: pointer; }
+    .checkbox-row span { font-size: 13px; color: #9ca3af; line-height: 1.5; }
+    .checkbox-row a { color: var(--gold); text-decoration: none; }
+    .btn-submit { width: 100%; padding: 16px; border: none; border-radius: 12px; background: linear-gradient(135deg, var(--gold) 0%, #ff9800 100%); color: #000; font-size: 15px; font-weight: 700; font-family: 'Orbitron', sans-serif; letter-spacing: 1px; cursor: pointer; transition: opacity .2s, transform .1s; margin-top: 8px; }
+    .btn-submit:hover { opacity: 0.9; }
+    .btn-submit:active { transform: scale(0.99); }
+    .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+    .success-box { display: none; text-align: center; padding: 40px 20px; }
+    .success-box .icon { font-size: 60px; margin-bottom: 16px; }
+    .success-box h3 { font-family: 'Orbitron', sans-serif; font-size: 22px; color: var(--green); margin-bottom: 10px; }
+    .success-box p { color: #9ca3af; font-size: 14px; line-height: 1.7; }
+    .error-msg { color: #f87171; font-size: 12px; margin-top: 6px; display: none; }
+    footer { text-align: center; padding: 30px 20px; color: var(--muted); font-size: 12px; border-top: 1px solid var(--border); }
+    footer a { color: var(--gold); text-decoration: none; }
+    .progress-wrap { margin-bottom: 28px; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .progress-bar { height: 6px; background: var(--border); border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), #ff9800); border-radius: 4px; width: 34%; animation: pulse 2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.7} }
+  </style>
+</head>
+<body>
+<div class="hero">
+  <div class="badge">⚡ Whitelist Exclusive — 60% OFF</div>
+  <h1>AllStars Collectibles</h1>
+  <div class="edition">World Cup 2026 Edition</div>
+  <p>Mint your favorite football parody NFT trading card on Solana. Pull from the Gacha machine, collect legends, and <strong style="color:var(--gold)">earn 1 SOL reward</strong> for every goal your player scores!</p>
+  <div class="stats">
+    <div class="stat"><div class="val">200</div><div class="lbl">Total WL Spots</div></div>
+    <div class="stat"><div class="val">60%</div><div class="lbl">Mint Discount</div></div>
+    <div class="stat"><div class="val">48h</div><div class="lbl">Premint Window</div></div>
+    <div class="stat"><div class="val">1 SOL</div><div class="lbl">🏆 Reward Per Goal</div></div>
+  </div>
+</div>
+<div class="container">
+  <div class="progress-wrap">
+    <div class="progress-label"><span>🔥 Spots filling fast</span><span id="spotsLeft">~132 remaining</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+  <div class="card">
+    <h2>✅ To Qualify</h2>
+    <ul class="steps">
+      <li><div class="step-num">1</div><span>Follow <strong>@AllStarsWC2026</strong> on X (Twitter)</span></li>
+      <li><div class="step-num">2</div><span>Retweet the pinned post on our X profile</span></li>
+      <li><div class="step-num">3</div><span>Tag 2 football fan friends in the comments</span></li>
+      <li><div class="step-num">4</div><span>Join the <a href="https://discord.gg/ncD2tA4s5F" target="_blank" style="color:var(--gold)">AllStars Discord</a> ✅</span></li>
+    </ul>
+  </div>
+  <div class="form-card">
+    <h2>Register Your Wallet</h2>
+    <p class="sub">Submit your Solana wallet address to secure your whitelist spot. First 200 only.</p>
+    <div id="formWrap">
+      <div class="field"><label>X (Twitter) Username</label><input type="text" id="xHandle" placeholder="@YourHandle" /><div class="error-msg" id="xErr">Please enter your X username.</div></div>
+      <div class="field"><label>Solana Wallet Address</label><input type="text" id="wallet" placeholder="e.g. 7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgHU" /><div class="hint">Must be a valid Solana (SOL) wallet address</div><div class="error-msg" id="walletErr">Please enter a valid Solana wallet address.</div></div>
+      <div class="field"><label>Discord Username</label><input type="text" id="discord" placeholder="username#0000 or username" /><div class="error-msg" id="discordErr">Please enter your Discord username.</div></div>
+      <div class="field"><label>Favorite AllStars Player</label><select id="player"><option value="">— Select a player —</option><option>Mussi</option><option>Runaldo</option><option>Mbapepe</option><option>Neymur Jr</option><option>De Bruynie</option><option>Bellunghim</option><option>Other</option></select></div>
+      <div class="checkbox-row"><input type="checkbox" id="qualify" /><span>I confirm I have completed all 4 qualification steps above</span></div>
+      <div class="checkbox-row"><input type="checkbox" id="terms" /><span>I agree to the <a href="#">Terms &amp; Conditions</a> and understand WL spots are limited to 200</span></div>
+      <button class="btn-submit" id="submitBtn" onclick="handleSubmit()">🎰 SECURE MY WHITELIST SPOT</button>
+    </div>
+    <div class="success-box" id="successBox">
+      <div class="icon">🏆</div>
+      <h3>You're on the Whitelist!</h3>
+      <p>Your wallet has been registered. Watch your Discord DMs and <strong>@AllStarsWC2026</strong> on X for the mint announcement.<br><br>Gacha machine: <a href="https://AllStarsCollectibles.fun" style="color:var(--gold)">AllStarsCollectibles.fun</a></p>
+    </div>
+  </div>
+</div>
+<footer>AllStars Collectibles — World Cup 2026 Edition &nbsp;|&nbsp;<a href="https://discord.gg/ncD2tA4s5F" target="_blank">Discord</a> &nbsp;|&nbsp;<a href="https://twitter.com/AllStarsWC2026" target="_blank">@AllStarsWC2026</a> &nbsp;|&nbsp;<a href="https://AllStarsCollectibles.fun" target="_blank">AllStarsCollectibles.fun</a></footer>
+<script>
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzOqvmxaqapic0ippQoER6rtb7rEZFjbsroYQePwhtCE-7ZuwlxqdYhkLGi1HHSH3NgBg/exec';
+  let taken = 0;
+  const fillEl = document.getElementById('progressFill');
+  const spotsEl = document.getElementById('spotsLeft');
+  function updateSpots(remaining) { taken = 200 - remaining; fillEl.style.width = (taken/200*100)+'%'; spotsEl.textContent = remaining+' remaining'; }
+  updateSpots(132);
+  function validateSolana(addr) { return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr); }
+  async function handleSubmit() {
+    let valid = true;
+    const xHandle = document.getElementById('xHandle').value.trim();
+    const wallet = document.getElementById('wallet').value.trim();
+    const discord = document.getElementById('discord').value.trim();
+    const player = document.getElementById('player').value;
+    const qualify = document.getElementById('qualify').checked;
+    const terms = document.getElementById('terms').checked;
+    document.getElementById('xErr').style.display = 'none';
+    document.getElementById('walletErr').style.display = 'none';
+    document.getElementById('discordErr').style.display = 'none';
+    if (!xHandle) { document.getElementById('xErr').style.display='block'; valid=false; }
+    if (!validateSolana(wallet)) { document.getElementById('walletErr').style.display='block'; valid=false; }
+    if (!discord) { document.getElementById('discordErr').style.display='block'; valid=false; }
+    if (!qualify||!terms) { alert('Please confirm all qualification steps and agree to the terms.'); valid=false; }
+    if (!valid) return;
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true; btn.textContent = '⏳ Registering…';
+    try {
+      const res = await fetch(SCRIPT_URL, { method:'POST', body:JSON.stringify({xHandle,wallet,discord,player}), headers:{'Content-Type':'text/plain'} });
+      const data = await res.json();
+      if (data.status==='success') { document.getElementById('formWrap').style.display='none'; document.getElementById('successBox').style.display='block'; updateSpots(data.spotsLeft); }
+      else if (data.status==='duplicate') { btn.disabled=false; btn.textContent='🎰 SECURE MY WHITELIST SPOT'; document.getElementById('walletErr').textContent='⚠️ This wallet is already registered.'; document.getElementById('walletErr').style.display='block'; }
+      else if (data.status==='full') { btn.disabled=false; btn.textContent='😔 Whitelist Full'; alert('Sorry, all 200 whitelist spots have been taken!'); }
+      else { throw new Error(data.message||'Unknown error'); }
+    } catch(err) { btn.disabled=false; btn.textContent='🎰 SECURE MY WHITELIST SPOT'; alert('Submission failed. Please try again.\n'+err.message); }
+  }
+</script>
+</body>
+</html>
