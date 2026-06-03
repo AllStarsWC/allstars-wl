@@ -56,6 +56,12 @@
     .progress-bar { height: 6px; background: var(--border); border-radius: 4px; overflow: hidden; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), #ff9800); border-radius: 4px; width: 34%; animation: pulse 2s ease-in-out infinite; }
     @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.7} }
+    .countdown-wrap { margin: 24px 0 8px; }
+    .countdown-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; }
+    .countdown-timer { font-family: 'Orbitron', sans-serif; font-size: clamp(24px, 5vw, 44px); font-weight: 700; letter-spacing: 3px; color: var(--gold); }
+    .countdown-timer.ended { color: #f87171; }
+    .countdown-unit { display: inline-block; min-width: 2ch; text-align: center; }
+    .countdown-sep { opacity: 0.5; margin: 0 2px; }
   </style>
 </head>
 <body>
@@ -64,6 +70,10 @@
   <h1>AllStars Collectibles</h1>
   <div class="edition">World Cup 2026 Edition</div>
   <p>Mint your favorite football parody NFT trading card on Solana. Pull from the Gacha machine, collect legends, and <strong style="color:var(--gold)">earn 1 SOL reward</strong> for every goal your player scores!</p>
+  <div class="countdown-wrap">
+    <div class="countdown-label">⏰ Premint closes in</div>
+    <div class="countdown-timer" id="countdown">--h --m --s</div>
+  </div>
   <div class="stats">
     <div class="stat"><div class="val">200</div><div class="lbl">Total WL Spots</div></div>
     <div class="stat"><div class="val">60%</div><div class="lbl">Mint Discount</div></div>
@@ -73,7 +83,7 @@
 </div>
 <div class="container">
   <div class="progress-wrap">
-    <div class="progress-label"><span>🔥 Spots filling fast</span><span id="spotsLeft">~132 remaining</span></div>
+    <div class="progress-label"><span>🔥 Spots filling fast</span><span id="spotsLeft">132 remaining</span></div>
     <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
   </div>
   <div class="card">
@@ -107,38 +117,94 @@
 <footer>AllStars Collectibles — World Cup 2026 Edition &nbsp;|&nbsp;<a href="https://discord.gg/ncD2tA4s5F" target="_blank">Discord</a> &nbsp;|&nbsp;<a href="https://twitter.com/AllStarsWC2026" target="_blank">@AllStarsWC2026</a> &nbsp;|&nbsp;<a href="https://AllStarsCollectibles.fun" target="_blank">AllStarsCollectibles.fun</a></footer>
 <script>
   const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzOqvmxaqapic0ippQoER6rtb7rEZFjbsroYQePwhtCE-7ZuwlxqdYhkLGi1HHSH3NgBg/exec';
-  let taken = 0;
+
+  // 48h premint window starting June 3 2026 at 7:49 PM
+  const WL_START    = new Date('2026-06-03T19:49:00');
+  const PREMINT_END = new Date('2026-06-05T19:49:00');
+
+  // Spots: 132 at open, -2 per hour
+  const INITIAL_REMAINING = 132;
+
+  function calcSpotsRemaining() {
+    const hoursPassed = Math.max(0, Math.floor((new Date() - WL_START) / 3600000));
+    return Math.max(INITIAL_REMAINING - (hoursPassed * 2), 0);
+  }
+
   const fillEl = document.getElementById('progressFill');
   const spotsEl = document.getElementById('spotsLeft');
-  function updateSpots(remaining) { taken = 200 - remaining; fillEl.style.width = (taken/200*100)+'%'; spotsEl.textContent = remaining+' remaining'; }
-  updateSpots(132);
+
+  function updateSpots(remaining) {
+    fillEl.style.width = ((200 - remaining) / 200 * 100) + '%';
+    spotsEl.textContent = remaining + ' remaining';
+  }
+
+  updateSpots(calcSpotsRemaining());
+
+  // Re-fire on the next clock hour, then every hour after
+  (function scheduleHourly() {
+    const now = new Date();
+    const msToNextHour = 3600000 - (now.getMinutes()*60000 + now.getSeconds()*1000 + now.getMilliseconds());
+    setTimeout(function() {
+      updateSpots(calcSpotsRemaining());
+      setInterval(function() { updateSpots(calcSpotsRemaining()); }, 3600000);
+    }, msToNextHour);
+  })();
+
+  // Countdown — ticks every second
+  function updateCountdown() {
+    var diff = PREMINT_END - new Date();
+    var el = document.getElementById('countdown');
+    if (diff <= 0) { el.textContent = 'PREMINT ENDED'; el.classList.add('ended'); return; }
+    var t = Math.floor(diff / 1000);
+    var d = Math.floor(t / 86400);
+    var h = Math.floor((t % 86400) / 3600);
+    var m = Math.floor((t % 3600) / 60);
+    var s = t % 60;
+    var p = function(n) { return String(n).padStart(2,'0'); };
+    var seg = function(v, u) { return '<span class="countdown-unit">'+p(v)+'</span><span class="countdown-sep">'+u+'</span>'; };
+    el.innerHTML = (d > 0 ? seg(d,'d')+' ' : '') + seg(h,'h')+' '+seg(m,'m')+' '+seg(s,'s');
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
   function validateSolana(addr) { return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(addr); }
+
   async function handleSubmit() {
-    let valid = true;
-    const xHandle = document.getElementById('xHandle').value.trim();
-    const wallet = document.getElementById('wallet').value.trim();
-    const discord = document.getElementById('discord').value.trim();
-    const player = document.getElementById('player').value;
-    const qualify = document.getElementById('qualify').checked;
-    const terms = document.getElementById('terms').checked;
-    document.getElementById('xErr').style.display = 'none';
-    document.getElementById('walletErr').style.display = 'none';
-    document.getElementById('discordErr').style.display = 'none';
+    if (new Date() > PREMINT_END) { alert('⏰ The 48-hour premint window has ended.'); return; }
+    var valid = true;
+    var xHandle = document.getElementById('xHandle').value.trim();
+    var wallet  = document.getElementById('wallet').value.trim();
+    var discord = document.getElementById('discord').value.trim();
+    var player  = document.getElementById('player').value;
+    var qualify = document.getElementById('qualify').checked;
+    var terms   = document.getElementById('terms').checked;
+    ['xErr','walletErr','discordErr'].forEach(function(id){ document.getElementById(id).style.display='none'; });
     if (!xHandle) { document.getElementById('xErr').style.display='block'; valid=false; }
     if (!validateSolana(wallet)) { document.getElementById('walletErr').style.display='block'; valid=false; }
     if (!discord) { document.getElementById('discordErr').style.display='block'; valid=false; }
     if (!qualify||!terms) { alert('Please confirm all qualification steps and agree to the terms.'); valid=false; }
     if (!valid) return;
-    const btn = document.getElementById('submitBtn');
-    btn.disabled = true; btn.textContent = '⏳ Registering…';
+    var btn = document.getElementById('submitBtn');
+    btn.disabled=true; btn.textContent='⏳ Registering…';
     try {
-      const res = await fetch(SCRIPT_URL, { method:'POST', body:JSON.stringify({xHandle,wallet,discord,player}), headers:{'Content-Type':'text/plain'} });
-      const data = await res.json();
-      if (data.status==='success') { document.getElementById('formWrap').style.display='none'; document.getElementById('successBox').style.display='block'; updateSpots(data.spotsLeft); }
-      else if (data.status==='duplicate') { btn.disabled=false; btn.textContent='🎰 SECURE MY WHITELIST SPOT'; document.getElementById('walletErr').textContent='⚠️ This wallet is already registered.'; document.getElementById('walletErr').style.display='block'; }
-      else if (data.status==='full') { btn.disabled=false; btn.textContent='😔 Whitelist Full'; alert('Sorry, all 200 whitelist spots have been taken!'); }
-      else { throw new Error(data.message||'Unknown error'); }
-    } catch(err) { btn.disabled=false; btn.textContent='🎰 SECURE MY WHITELIST SPOT'; alert('Submission failed. Please try again.\n'+err.message); }
+      var res = await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({xHandle,wallet,discord,player}),headers:{'Content-Type':'text/plain'}});
+      var data = await res.json();
+      if (data.status==='success') {
+        document.getElementById('formWrap').style.display='none';
+        document.getElementById('successBox').style.display='block';
+        updateSpots(data.spotsLeft);
+      } else if (data.status==='duplicate') {
+        btn.disabled=false; btn.textContent='🎰 SECURE MY WHITELIST SPOT';
+        document.getElementById('walletErr').textContent='⚠️ This wallet is already registered.';
+        document.getElementById('walletErr').style.display='block';
+      } else if (data.status==='full') {
+        btn.disabled=false; btn.textContent='😔 Whitelist Full';
+        alert('Sorry, all 200 whitelist spots have been taken!');
+      } else { throw new Error(data.message||'Unknown error'); }
+    } catch(err) {
+      btn.disabled=false; btn.textContent='🎰 SECURE MY WHITELIST SPOT';
+      alert('Submission failed. Please try again.\n'+err.message);
+    }
   }
 </script>
 </body>
